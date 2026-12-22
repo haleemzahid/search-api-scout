@@ -30,12 +30,22 @@ from typing import Any
 
 import httpx
 from openai import OpenAI
-from web_router import Budget, BudgetExceededError, WebRouter
+from web_router import Budget, BudgetExceededError, PreferredRouter, WebRouter
 from web_router.integrations.openai import WebRouterTools
 
 from apis import PATTERNS, VENDOR_OWNERS, find_call, is_code
 
-COLUMNS = ["repo", "url", "stars", "language", "description", "search_api", "evidence_url", "last_updated", "checked_at"]
+COLUMNS = [
+    "repo",
+    "url",
+    "stars",
+    "language",
+    "description",
+    "search_api",
+    "evidence_url",
+    "last_updated",
+    "checked_at",
+]
 SEARCHED_APIS = ["Tavily", "SerpAPI", "Serper", "Exa", "Brave", "Firecrawl", "Jina", "Linkup"]
 KINDS = [
     "deep research and AI search agents that are popular and have many stars",
@@ -44,7 +54,18 @@ KINDS = [
 ]
 REPO_URL = re.compile(r"(?:github\.com|raw\.githubusercontent\.com|api\.github\.com/repos)/([\w.-]+)/([\w.-]+)")
 RAW_URL = re.compile(r"https://raw\.githubusercontent\.com/([^/]+/[^/]+)/(?:refs/heads/)?([^/]+)/(.+)")
-NOT_OWNERS = {"features", "topics", "search", "orgs", "login", "sponsors", "marketplace", "about", "collections", "apps"}
+NOT_OWNERS = {
+    "features",
+    "topics",
+    "search",
+    "orgs",
+    "login",
+    "sponsors",
+    "marketplace",
+    "about",
+    "collections",
+    "apps",
+}
 
 DISCOVER = """
 Your job: find open-source AI agent projects on GitHub whose own code calls the {api} API.
@@ -232,12 +253,18 @@ def discover(agent: Agent, tools: WebRouterTools, api: str, kind: str) -> list[s
         return "saved", True
 
     definition = function(
-        "submit_candidates", "Save the repositories you found. Call this once, at the end.",
+        "submit_candidates",
+        "Save the repositories you found. Call this once, at the end.",
         {"repos": {"type": "array", "items": TEXT, "description": "owner/name of each repository"}},
     )
     agent.run(
-        f"discover:{api}", DISCOVER.format(api=api, kind=kind), f"Find {kind}, that call {api}.",
-        tools, {"submit_candidates": (definition, submit)}, on_web, max_steps=12,
+        f"discover:{api}",
+        DISCOVER.format(api=api, kind=kind),
+        f"Find {kind}, that call {api}.",
+        tools,
+        {"submit_candidates": (definition, submit)},
+        on_web,
+        max_steps=12,
     )
     return picked
 
@@ -278,19 +305,32 @@ def verify(agent: Agent, tools: WebRouterTools, github: GitHub, info: dict[str, 
             return f"error: {path} is docs, config or a test. Point at program code.", False
         hit = find_call(search_api, read[path])
         if hit is None:
-            return (f"error: {path} has no direct {search_api} call (an import alone is not enough). "
-                    "Read the file that makes the call, or reject."), False
+            return (
+                f"error: {path} has no direct {search_api} call (an import alone is not enough). "
+                "Read the file that makes the call, or reject."
+            ), False
         lines = read[path].splitlines()
-        also = sorted(api for api in PATTERNS if api != search_api and any(
-            is_code(other) and find_call(api, text) for other, text in read.items()))
+        also = sorted(
+            api
+            for api in PATTERNS
+            if api != search_api and any(is_code(other) and find_call(api, text) for other, text in read.items())
+        )
         record.update(
-            status="kept", reason="", url=info["html_url"], stars=info["stargazers_count"],
-            language=info["language"] or "", description=info["description"] or summary, summary=summary,
-            search_api=search_api, also_found=also, line=hit[1],
+            status="kept",
+            reason="",
+            url=info["html_url"],
+            stars=info["stargazers_count"],
+            language=info["language"] or "",
+            description=info["description"] or summary,
+            summary=summary,
+            search_api=search_api,
+            also_found=also,
+            line=hit[1],
             evidence_url=f"{info['html_url']}/blob/{branch}/{path}#L{hit[0]}",
             raw_url=f"https://raw.githubusercontent.com/{name}/{branch}/{path}",
-            excerpt="\n".join(lines[max(0, hit[0] - 21): hit[0] + 30])[:3500],
-            last_updated=info["pushed_at"][:10], archived=info["archived"],
+            excerpt="\n".join(lines[max(0, hit[0] - 21) : hit[0] + 30])[:3500],
+            last_updated=info["pushed_at"][:10],
+            archived=info["archived"],
             checked_at=datetime.now(UTC).isoformat(timespec="seconds"),
         )
         return "saved", True
@@ -300,17 +340,28 @@ def verify(agent: Agent, tools: WebRouterTools, github: GitHub, info: dict[str, 
         return "saved", True
 
     local = {
-        "list_files": (function("list_files", "List the repository's files whose path contains a keyword.",
-                                {"keyword": TEXT}), list_files),
-        "submit_project": (function("submit_project", "Keep this project. Needs a source file you have read.", {
-            "search_api": {"type": "string", "enum": list(PATTERNS)},
-            "path": {"type": "string", "description": "Path of the source file that makes the call"},
-            "summary": {"type": "string", "description": "What the project does, in one short sentence"},
-        }), submit),
+        "list_files": (
+            function("list_files", "List the repository's files whose path contains a keyword.", {"keyword": TEXT}),
+            list_files,
+        ),
+        "submit_project": (
+            function(
+                "submit_project",
+                "Keep this project. Needs a source file you have read.",
+                {
+                    "search_api": {"type": "string", "enum": list(PATTERNS)},
+                    "path": {"type": "string", "description": "Path of the source file that makes the call"},
+                    "summary": {"type": "string", "description": "What the project does, in one short sentence"},
+                },
+            ),
+            submit,
+        ),
         "reject_project": (function("reject_project", "Drop this project.", {"reason": TEXT}), reject),
     }
     prompt = f"Repository: {name}\nBranch: {branch}\nDescription: {info['description']}\nFiles: {len(paths)}"
     agent.run(f"verify:{name}", VERIFY.format(apis=", ".join(PATTERNS)), prompt, tools, local, on_web, max_steps=16)
+    if record["status"] == "rejected" and not read:
+        record.update(status="unread", reason="no file could be read: " + record["reason"])
     return record
 
 
@@ -321,14 +372,24 @@ def rank(agent: Agent, kept: list[dict[str, Any]]) -> list[dict[str, str]]:
         for row in kept
     )
     schema = {
-        "type": "object", "additionalProperties": False, "required": ["top"],
-        "properties": {"top": {"type": "array", "items": {
-            "type": "object", "additionalProperties": False, "required": ["repo", "why"],
-            "properties": {"repo": {"type": "string", "enum": [row["repo"] for row in kept]}, "why": TEXT},
-        }}},
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["top"],
+        "properties": {
+            "top": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": ["repo", "why"],
+                    "properties": {"repo": {"type": "string", "enum": [row["repo"] for row in kept]}, "why": TEXT},
+                },
+            }
+        },
     }
     response = agent.ask(
-        instructions=RANK, input=projects,
+        instructions=RANK,
+        input=projects,
         text={"format": {"type": "json_schema", "name": "top10", "strict": True, "schema": schema}},
     )
     return json.loads(response.output_text)["top"][:10]
@@ -359,8 +420,10 @@ def write_outputs(out: Path, kept: list[dict[str, Any]], top: list[dict[str, str
     lines = ["# Top 10: easiest places to swap in WebRouter", ""]
     for place, item in enumerate(top, 1):
         row = by_name[item["repo"]]
-        lines.append(f"{place}. [{row['repo']}]({row['url']}) ({row['search_api']}, {row['language']}). "
-                     f"{item['why']} [Code]({row['evidence_url']})")
+        lines.append(
+            f"{place}. [{row['repo']}]({row['url']}) ({row['search_api']}, {row['language']}). "
+            f"{item['why']} [Code]({row['evidence_url']})"
+        )
     (out / "top10.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -371,6 +434,7 @@ def main() -> None:
     parser.add_argument("--model", default="gpt-5.4-mini")
     parser.add_argument("--min-stars", type=int, default=10)
     parser.add_argument("--workers", type=int, default=5)
+    parser.add_argument("--candidates", type=Path, help="reuse a candidates.json from an earlier run, skip step 1")
     parser.add_argument("--out", type=Path, default=Path("results"))
     args = parser.parse_args()
     args.out.mkdir(exist_ok=True)
@@ -379,7 +443,9 @@ def main() -> None:
     log = Log(args.out / "calls.jsonl")
     agent = Agent(OpenAI(max_retries=5), args.model, log)
     github = GitHub()
-    router = WebRouter()
+    # Free search backends first, then the cheapest paid one. This keeps the cap for reading files.
+    router = WebRouter(router=PreferredRouter("cheap"))
+    router.log_spend(args.out / "spend.jsonl")
     pages = WebRouterTools(router, max_results=10)
     # The default markdown format joins code lines and escapes underscores. "html" returns raw files as they are.
     source = WebRouterTools(router, format="html", document_chars=12_000)
@@ -388,13 +454,19 @@ def main() -> None:
     kept: list[dict[str, Any]] = []
     with router.budget(Budget(max_cost_usd=args.budget)) as budget:
         found: dict[str, list[str]] = {}
-        jobs = {f"{api}/{number}": (lambda api=api, kind=kind: discover(agent, pages, api, kind))
-                for api in SEARCHED_APIS for number, kind in enumerate(KINDS, 1)}
+        jobs = {
+            f"{api}/{number}": (lambda api=api, kind=kind: discover(agent, pages, api, kind))
+            for api in SEARCHED_APIS
+            for number, kind in enumerate(KINDS, 1)
+        }
+        if args.candidates:
+            found, jobs = json.loads(args.candidates.read_text(encoding="utf-8")), {}
         for label, repos in in_threads(args.workers, jobs):
             print(f"{label}: {len(repos or [])} candidates")
             for repo in repos or []:
                 found.setdefault(repo.lower(), [repo]).append(label)
         print(f"{len(found)} different candidates")
+        (args.out / "candidates.json").write_text(json.dumps(found, indent=1), encoding="utf-8")
 
         # Facts first, so the best-known projects are read first and small demos cost nothing.
         infos: dict[str, dict[str, Any]] = {}
@@ -409,7 +481,7 @@ def main() -> None:
         print(f"{len(queue)} worth reading\n")
 
         while queue and len(kept) < args.target:
-            batch, queue = queue[: args.workers * 2], queue[args.workers * 2:]
+            batch, queue = queue[: args.workers * 2], queue[args.workers * 2 :]
             jobs = {info["full_name"]: (lambda info=info: verify(agent, source, github, info)) for info in batch}
             for repo, record in in_threads(args.workers, jobs):
                 record = record or {"repo": repo, "status": "failed", "reason": "error, see stderr"}
@@ -425,10 +497,15 @@ def main() -> None:
     summary = {
         "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "minutes": round((time.monotonic() - started) / 60, 1),
-        "model": args.model, "tokens": agent.tokens,
-        "candidates": len(found), "worth_reading": len(infos),
-        "read": sum(row["repo"] in infos for row in records), "kept": len(kept),
-        "web_calls": len(log.rows), "web_spent_usd": status.spent_usd, "web_budget_usd": args.budget,
+        "model": args.model,
+        "tokens": agent.tokens,
+        "candidates": len(found),
+        "worth_reading": len(infos),
+        "read": sum(row["repo"] in infos for row in records),
+        "kept": len(kept),
+        "web_calls": len(log.rows),
+        "web_spent_usd": status.spent_usd,
+        "web_budget_usd": args.budget,
     }
     (args.out / "run.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     print("\n" + json.dumps(summary, indent=1))

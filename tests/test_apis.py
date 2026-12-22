@@ -20,7 +20,9 @@ def test_typescript_client():
 
 
 def test_framework_wrapper_and_comments_do_not_count():
-    assert find_call("Tavily", "from langchain_community.tools import TavilySearchResults\nTavilySearchResults()") is None
+    assert (
+        find_call("Tavily", "from langchain_community.tools import TavilySearchResults\nTavilySearchResults()") is None
+    )
     assert find_call("Serper", "# https://google.serper.dev/search") is None
 
 

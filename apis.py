@@ -26,9 +26,22 @@ PATTERNS: dict[str, str] = {
 
 # The vendors' own organisations. Their demos would never swap to another provider.
 VENDOR_OWNERS = {
-    "tavily-ai", "serpapi", "serper-dev", "exa-labs", "brave", "firecrawl", "mendableai",
-    "jina-ai", "searchapi", "linkupplatform", "perplexityai", "brightdata", "luminati-io",
-    "nimbleway", "scrapingbee", "youdotcom-oss",
+    "tavily-ai",
+    "serpapi",
+    "serper-dev",
+    "exa-labs",
+    "brave",
+    "firecrawl",
+    "mendableai",
+    "jina-ai",
+    "searchapi",
+    "linkupplatform",
+    "perplexityai",
+    "brightdata",
+    "luminati-io",
+    "nimbleway",
+    "scrapingbee",
+    "youdotcom-oss",
 }
 
 # Files that mention an API without calling it.
