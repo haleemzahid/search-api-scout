@@ -82,7 +82,7 @@ Code and data: <a href="https://github.com/haleemzahid/search-api-scout">github.
 <h2>Summary</h2>
 <ul><li>The agent found <b>{len(projects)} open-source agent projects</b> that call a web search or scraping API directly.</li>
 <li>Each project has a link to the line of code that makes the call. All links were checked a second time.</li>
-<li>Tavily is the most common main API, then Exa and Serper.</li>
+<li>Tavily was found most often, then Exa and Serper. Many projects support several APIs. Each one is counted once.</li>
 <li>The run took 14 minutes and made 552 web calls through WebRouter. They cost $0.24 of a $1.00 cap.</li>
 <li>WebRouter was quick to start with. The main problems were the budget in threads, a budget error that stops the agent
 loop, and source code that comes back damaged.</li></ul>

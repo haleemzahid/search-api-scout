@@ -8,7 +8,7 @@ page reading.
 
 **Result of the run on December 22, 2026: 39 projects, 7 search APIs, $0.24 of web calls.**
 
-![Which search API each project calls](docs/charts/search-apis.png)
+![Search API found in each project](docs/charts/search-apis.png)
 
 | File | What is in it |
 | --- | --- |
@@ -95,6 +95,8 @@ $1 cap.
 - The list is a sample, not a count of the whole market. It depends on what the search providers return.
 - Many projects support several APIs, and the CSV names one. The model chose which one, and Tavily is first in its list,
   so Tavily's share may be too high.
+- A new run can give a slightly different list. In a short second run, Open WebUI was listed with Jina instead of
+  SearchApi, and CrewAI was rejected as a framework.
 - Four repositories were dropped because the agent did not reach a decision in 16 steps. Some of them may qualify.
 - `last_updated` is the date of the last push on GitHub.
 

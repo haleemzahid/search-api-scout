@@ -45,8 +45,8 @@ def main() -> None:
 
     bars(
         "search-apis",
-        "Which search API each project calls",
-        f"{total} projects, one main API each",
+        "Search API found in each project",
+        f"{total} projects, one API counted for each",
         list(Counter(row["search_api"] for row in projects).items()),
     )
     bars(
