@@ -1,0 +1,364 @@
+{
+ "guy-hartstein/company-research-agent": [
+  "guy-hartstein/company-research-agent",
+  "Tavily/3",
+  "Tavily/1"
+ ],
+ "abdullateef1x/financial-research-agent-ai": [
+  "Abdullateef1x/financial-research-agent-ai",
+  "Tavily/3"
+ ],
+ "arunajithesh123/dealagent": [
+  "arunajithesh123/dealagent",
+  "Tavily/3"
+ ],
+ "shreyapalande/agent-corp": [
+  "shreyapalande/agent-corp",
+  "Tavily/3"
+ ],
+ "ayush-s-tomar/salesagent": [
+  "ayush-s-tomar/salesagent",
+  "Tavily/3"
+ ],
+ "hirenpurabiya/agentic-article-writer": [
+  "hirenpurabiya/agentic-article-writer",
+  "Tavily/3"
+ ],
+ "amirlayegh/agentic-essay-writer": [
+  "AmirLayegh/agentic-essay-writer",
+  "Tavily/3"
+ ],
+ "heyitshubham/leadloop": [
+  "heyitshubham/LeadLoop",
+  "SerpAPI/3"
+ ],
+ "shashwat1001/research-agent": [
+  "Shashwat1001/Research-Agent",
+  "SerpAPI/3"
+ ],
+ "senisinsane/research-agent": [
+  "senisinsane/Research-Agent",
+  "SerpAPI/3"
+ ],
+ "abdull-majeed/web_search_agent": [
+  "Abdull-Majeed/web_search_agent",
+  "SerpAPI/3"
+ ],
+ "sujar-henry/ai-job-search-agent": [
+  "Sujar-Henry/AI-Job-Search-Agent",
+  "SerpAPI/3"
+ ],
+ "faraway-2026/travelsensei": [
+  "Faraway-2026/TravelSensei",
+  "SerpAPI/3"
+ ],
+ "copilotkit/open-research-ana": [
+  "CopilotKit/open-research-ANA",
+  "Tavily/2"
+ ],
+ "pogjester/company-research-agent": [
+  "pogjester/company-research-agent",
+  "Tavily/2"
+ ],
+ "assafelovic/gpt-researcher": [
+  "assafelovic/gpt-researcher",
+  "Tavily/2",
+  "Tavily/1",
+  "Serper/2"
+ ],
+ "bytedance/deer-flow": [
+  "bytedance/deer-flow",
+  "Tavily/2"
+ ],
+ "langchain-ai/deepagents": [
+  "langchain-ai/deepagents",
+  "Tavily/2"
+ ],
+ "langchain-ai/open_deep_research": [
+  "langchain-ai/open_deep_research",
+  "Tavily/1"
+ ],
+ "neuralnoble/deep-research-agent": [
+  "NeuralNoble/Deep-Research-Agent",
+  "Serper/3"
+ ],
+ "sumitt7607/company-research-agent": [
+  "Sumitt7607/company-research-agent",
+  "Serper/3"
+ ],
+ "dahimbis/financial-analyst-crewai-project": [
+  "dahimbis/Financial-Analyst-CrewAI-Project",
+  "Serper/3"
+ ],
+ "syed-waleed-ahmed/multi-agent-research-team": [
+  "syed-waleed-ahmed/Multi-Agent-Research-Team",
+  "Serper/3"
+ ],
+ "amith0707/travel-agent": [
+  "Amith0707/Travel-Agent",
+  "Serper/3"
+ ],
+ "crewaiinc/nvidia-nemotron-demo": [
+  "crewAIInc/nvidia-nemotron-demo",
+  "Serper/3"
+ ],
+ "jiya17batra/ai-company-research": [
+  "jiya17batra/AI-Company-Research",
+  "Serper/3"
+ ],
+ "anant01tyagi/stockbot": [
+  "anant01tyagi/StockBot",
+  "Serper/3"
+ ],
+ "intelligent-internet/ii-researcher": [
+  "Intelligent-Internet/ii-researcher",
+  "SerpAPI/1",
+  "Jina/1"
+ ],
+ "qx-labs/agents-deep-research": [
+  "qx-labs/agents-deep-research",
+  "Serper/1"
+ ],
+ "nvidia-ai-blueprints/deep-researcher-agent": [
+  "NVIDIA-AI-Blueprints/deep-researcher-agent",
+  "Serper/1"
+ ],
+ "huggingface/smolagents": [
+  "huggingface/smolagents",
+  "Serper/1",
+  "Exa/2"
+ ],
+ "miromindai/mirothinker": [
+  "MiroMindAI/MiroThinker",
+  "Serper/1"
+ ],
+ "pokee-ai/pokeeresearchoss": [
+  "Pokee-AI/PokeeResearchOSS",
+  "Serper/1"
+ ],
+ "mintplex-labs/anything-llm": [
+  "Mintplex-Labs/anything-llm",
+  "SerpAPI/2",
+  "Serper/2"
+ ],
+ "h2oai/h2ogpt": [
+  "h2oai/h2ogpt",
+  "SerpAPI/2"
+ ],
+ "agenticinternet/agentic-internet": [
+  "AgenticInternet/agentic-internet",
+  "SerpAPI/2"
+ ],
+ "exa-labs/company-researcher": [
+  "exa-labs/company-researcher",
+  "Exa/3"
+ ],
+ "dair-ai/deep-research-agent": [
+  "dair-ai/deep-research-agent",
+  "Exa/3"
+ ],
+ "zebangeth/prospectkit": [
+  "zebangeth/ProspectKit",
+  "Exa/3"
+ ],
+ "siddartha19/opensales": [
+  "siddartha19/OpenSales",
+  "Exa/3"
+ ],
+ "pakagronglb/ai-travel-agent": [
+  "pakagronglb/ai-travel-agent",
+  "Exa/3"
+ ],
+ "the-swarm-corporation/advancedresearch": [
+  "The-Swarm-Corporation/AdvancedResearch",
+  "Exa/3",
+  "Exa/1"
+ ],
+ "vercel-labs/lead-agent": [
+  "vercel-labs/lead-agent",
+  "Exa/1"
+ ],
+ "codebucks27/deep-research-ai-agent": [
+  "codebucks27/Deep-Research-AI-Agent",
+  "Exa/1"
+ ],
+ "dair-ai/m2-deep-research": [
+  "dair-ai/m2-deep-research",
+  "Exa/1"
+ ],
+ "mastra-ai/template-deep-research": [
+  "mastra-ai/template-deep-research",
+  "Exa/1"
+ ],
+ "letta-ai/deep-research": [
+  "letta-ai/deep-research",
+  "Exa/1"
+ ],
+ "dair-ai/deep-ai-research": [
+  "dair-ai/deep-ai-research",
+  "Exa/1"
+ ],
+ "pydantic/pydantic-ai": [
+  "pydantic/pydantic-ai",
+  "Exa/2"
+ ],
+ "open-webui/open-webui": [
+  "open-webui/open-webui",
+  "Serper/2",
+  "Jina/2",
+  "Linkup/2",
+  "Linkup/1"
+ ],
+ "sentient-agi/opendeepsearch": [
+  "sentient-agi/OpenDeepSearch",
+  "Serper/2"
+ ],
+ "learningcircuit/local-deep-research": [
+  "learningcircuit/local-deep-research",
+  "Brave/1"
+ ],
+ "u14app/deep-research": [
+  "u14app/deep-research",
+  "Brave/1"
+ ],
+ "protonspy/advanced-deep-research": [
+  "protonspy/advanced-deep-research",
+  "Brave/1"
+ ],
+ "georgeglarson/deep-research-privacy": [
+  "georgeglarson/deep-research-privacy",
+  "Brave/1"
+ ],
+ "aws-samples/sample-brave-demos": [
+  "aws-samples/sample-brave-demos",
+  "Brave/3"
+ ],
+ "coleam00/pydanticai-research-agent": [
+  "coleam00/PydanticAI-Research-Agent",
+  "Brave/3"
+ ],
+ "coleam00/ai-agents-masterclass": [
+  "coleam00/ai-agents-masterclass",
+  "Brave/3"
+ ],
+ "regmisatyam/agen1-research-agent": [
+  "regmisatyam/agen1-research-agent",
+  "Brave/3"
+ ],
+ "jddavenportopen/deep-research-agent": [
+  "jddavenportOpen/deep-research-agent",
+  "Brave/3"
+ ],
+ "agents365-ai/daisy-financial-research": [
+  "Agents365-ai/daisy-financial-research",
+  "Brave/3"
+ ],
+ "internlm/mindsearch": [
+  "InternLM/MindSearch",
+  "Brave/2"
+ ],
+ "nousresearch/hermes-agent": [
+  "NousResearch/hermes-agent",
+  "Brave/2"
+ ],
+ "openclaw/openclaw": [
+  "openclaw/openclaw",
+  "Brave/2"
+ ],
+ "future-agi/omega": [
+  "future-agi/omega",
+  "Brave/2"
+ ],
+ "nickscamara/open-deep-research": [
+  "nickscamara/open-deep-research",
+  "Firecrawl/1"
+ ],
+ "pharth/human-info-agent": [
+  "pharth/Human-info-agent",
+  "Jina/3"
+ ],
+ "d2i-ai/agentic_deep_research": [
+  "D2I-ai/agentic_deep_research",
+  "Jina/3"
+ ],
+ "harshithavajja/autoscout-agent": [
+  "HarshithaVajja/autoscout-agent",
+  "Jina/3"
+ ],
+ "tristan-mcinnis/modular-discovery-analysis-agents": [
+  "tristan-mcinnis/modular-discovery-analysis-agents",
+  "Jina/3"
+ ],
+ "alibaba/spring-ai-alibaba": [
+  "alibaba/spring-ai-alibaba",
+  "Jina/3"
+ ],
+ "rlresearch/dr-agent": [
+  "rlresearch/dr-agent",
+  "Jina/3"
+ ],
+ "jina-ai/node-deepresearch": [
+  "jina-ai/node-DeepResearch",
+  "Jina/1"
+ ],
+ "mshumer/opendeepresearcher": [
+  "mshumer/OpenDeepResearcher",
+  "Jina/1"
+ ],
+ "spring-ai-alibaba/deepresearch": [
+  "spring-ai-alibaba/deepresearch",
+  "Jina/1"
+ ],
+ "librechat-ai/librechat": [
+  "LibreChat-AI/LibreChat",
+  "Jina/2"
+ ],
+ "infiniflow/ragflow": [
+  "infiniflow/ragflow",
+  "Jina/2"
+ ],
+ "gurpreetkaurjethra/ai-lead-generation-agent": [
+  "GURPREETKAURJETHRA/AI-Lead-Generation-Agent",
+  "Firecrawl/3"
+ ],
+ "arm3n/claude-deep-research": [
+  "arm3n/claude-deep-research",
+  "Firecrawl/3"
+ ],
+ "lgesuellip/researcher_agent": [
+  "lgesuellip/researcher_agent",
+  "Firecrawl/3"
+ ],
+ "patchy631/ai-engineering-hub": [
+  "patchy631/ai-engineering-hub",
+  "Linkup/3"
+ ],
+ "astrabert/code-ragent": [
+  "AstraBert/code-ragent",
+  "Linkup/3"
+ ],
+ "prithvielancherran/multi-agent-deep-researcher-mcp": [
+  "PrithviElancherran/Multi-Agent-Deep-Researcher-MCP",
+  "Linkup/3"
+ ],
+ "anubhav-77-dev/mcp-multi-agent-deep-researcher": [
+  "anubhav-77-dev/mcp-multi-agent-deep-researcher",
+  "Linkup/3"
+ ],
+ "agno-agi/agno": [
+  "agno-agi/agno",
+  "Linkup/2"
+ ],
+ "crewaiinc/crewai": [
+  "crewAIInc/crewAI",
+  "Linkup/2"
+ ],
+ "crewaiinc/crewai-tools": [
+  "crewAIInc/crewAI-tools",
+  "Linkup/2"
+ ],
+ "yoloshii/gigaxity-deep-research": [
+  "yoloshii/gigaxity-deep-research",
+  "Linkup/1"
+ ]
+}

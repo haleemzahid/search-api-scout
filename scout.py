@@ -88,6 +88,7 @@ Steps:
 2. Read files with web_router_extract, using raw URLs: https://raw.githubusercontent.com/OWNER/REPO/BRANCH/PATH
    Read the README once if you are not sure the project is an agent.
 3. Call submit_project with the source file that makes the call, or reject_project with the reason.
+A course, a tutorial or a collection of examples is not an agent project. Reject it.
 The file must be program code you have read, not a README, config, test or docs page.
 If submit_project answers with an error, read another file and try again.
 """
@@ -100,7 +101,8 @@ It also has a command line and an MCP server for projects in other languages.
 
 Below are projects that call a search API directly, each with the code around the call.
 Pick the 10 where swapping in WebRouter would be easiest. Prefer Python, one small call site, a plain
-query-in, results-out function, and few vendor-only options. For each, give one short plain sentence on why.
+query-in, results-out function, and few vendor-only options. Avoid a file that is one vendor's plugin inside a
+framework with a plugin for each vendor: there the project would add WebRouter, not swap it in. For each, give one short plain sentence on why.
 The sentence must name something visible in the code shown. Do not guess about code you cannot see.
 """
 
@@ -166,7 +168,7 @@ class GitHub:
 class Agent:
     """A tool loop on the OpenAI Responses API. WebRouter runs the web tools, ``local`` runs the rest."""
 
-    def __init__(self, client: OpenAI, model: str, log: Log) -> None:
+    def __init__(self, client: OpenAI, model: str, log: Log | None) -> None:
         self.client, self.model, self.log = client, model, log
         self.lock = threading.Lock()
         self.tokens = {"requests": 0, "input": 0, "cached": 0, "output": 0}
@@ -271,8 +273,8 @@ def discover(agent: Agent, tools: WebRouterTools, api: str, kind: str) -> list[s
 
 def screen(info: dict[str, Any], min_stars: int) -> str | None:
     """Why a repository is not worth reading, or None. Costs no model call."""
-    if info["fork"]:
-        return "fork"
+    if info["fork"] or info["archived"]:
+        return "fork or archived"
     if info["owner"]["login"].lower() in VENDOR_OWNERS:
         return "owned by a search vendor"
     if info["stargazers_count"] < min_stars:
@@ -303,32 +305,24 @@ def verify(agent: Agent, tools: WebRouterTools, github: GitHub, info: dict[str, 
             return f"error: you have not read {path}. Read its raw URL first.", False
         if not is_code(path):
             return f"error: {path} is docs, config or a test. Point at program code.", False
-        hit = find_call(search_api, read[path])
-        if hit is None:
+        found = {
+            "search_api": search_api,
+            "evidence_url": f"{info['html_url']}/blob/{branch}/{path}",
+            "raw_url": f"https://raw.githubusercontent.com/{name}/{branch}/{path}",
+        }
+        if not point_at(found, read[path]):
             return (
                 f"error: {path} has no direct {search_api} call (an import alone is not enough). "
                 "Read the file that makes the call, or reject."
             ), False
-        lines = read[path].splitlines()
-        also = sorted(
-            api
-            for api in PATTERNS
-            if api != search_api and any(is_code(other) and find_call(api, text) for other, text in read.items())
-        )
         record.update(
+            found,
             status="kept",
             reason="",
             url=info["html_url"],
             stars=info["stargazers_count"],
             language=info["language"] or "",
             description=info["description"] or summary,
-            summary=summary,
-            search_api=search_api,
-            also_found=also,
-            line=hit[1],
-            evidence_url=f"{info['html_url']}/blob/{branch}/{path}#L{hit[0]}",
-            raw_url=f"https://raw.githubusercontent.com/{name}/{branch}/{path}",
-            excerpt="\n".join(lines[max(0, hit[0] - 21) : hit[0] + 30])[:3500],
             last_updated=info["pushed_at"][:10],
             archived=info["archived"],
             checked_at=datetime.now(UTC).isoformat(timespec="seconds"),
@@ -367,32 +361,60 @@ def verify(agent: Agent, tools: WebRouterTools, github: GitHub, info: dict[str, 
 
 def rank(agent: Agent, kept: list[dict[str, Any]]) -> list[dict[str, str]]:
     """The model's ten easiest swaps, with one reason each."""
+    size = min(10, len(kept))
     projects = "\n\n".join(
         f"## {row['repo']} ({row['language']}, {row['search_api']})\n{row['evidence_url']}\n```\n{row['excerpt']}\n```"
         for row in kept
     )
+    item = {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["repo", "why"],
+        "properties": {"repo": {"type": "string", "enum": [row["repo"] for row in kept]}, "why": TEXT},
+    }
     schema = {
         "type": "object",
         "additionalProperties": False,
         "required": ["top"],
-        "properties": {
-            "top": {
-                "type": "array",
-                "items": {
-                    "type": "object",
-                    "additionalProperties": False,
-                    "required": ["repo", "why"],
-                    "properties": {"repo": {"type": "string", "enum": [row["repo"] for row in kept]}, "why": TEXT},
-                },
-            }
-        },
+        "properties": {"top": {"type": "array", "minItems": size, "maxItems": size, "items": item}},
     }
     response = agent.ask(
         instructions=RANK,
         input=projects,
         text={"format": {"type": "json_schema", "name": "top10", "strict": True, "schema": schema}},
     )
-    return json.loads(response.output_text)["top"][:10]
+    return json.loads(response.output_text)["top"]
+
+
+def point_at(record: dict[str, Any], text: str) -> bool:
+    """Set the evidence link and the code around it from the file's text. False when the call is not there."""
+    hit = find_call(record["search_api"], text)
+    if hit is None:
+        return False
+    lines = text.splitlines()
+    record["line"] = hit[1]
+    record["evidence_url"] = record["evidence_url"].split("#")[0] + f"#L{hit[0]}"
+    record["excerpt"] = "\n".join(lines[max(0, hit[0] - 21) : hit[0] + 30])[:3500]
+    return True
+
+
+def finish(agent: Agent, out: Path, excluded: dict[str, str]) -> None:
+    """Rebuild the CSV and the top 10 from records.json. No web calls through WebRouter, one model call."""
+    records = json.loads((out / "records.json").read_text(encoding="utf-8"))
+    with httpx.Client(timeout=30, follow_redirects=True) as http:
+        for row in records:
+            if row["status"] != "kept":
+                continue
+            if row["archived"]:
+                row.update(status="rejected", reason="archived")
+            elif row["repo"] in excluded:
+                row.update(status="excluded", reason=excluded[row["repo"]])
+            elif not point_at(row, http.get(row["raw_url"]).raise_for_status().text):
+                row.update(status="rejected", reason="the call is no longer in the file")
+    kept = sorted((row for row in records if row["status"] == "kept"), key=lambda row: -row["stars"])
+    write_outputs(out, kept, rank(agent, kept))
+    save_records(out, records)
+    print(f"{len(kept)} projects kept, {len(excluded)} excluded after review")
 
 
 def in_threads(workers: int, jobs: dict[str, Callable[[], Any]]) -> Any:
@@ -411,20 +433,26 @@ def in_threads(workers: int, jobs: dict[str, Callable[[], Any]]) -> Any:
                 yield futures[future], None
 
 
+def save_records(out: Path, records: list[dict[str, Any]]) -> None:
+    """Every repository that was looked at, with the decision. The code excerpts belong to others and stay out."""
+    clean = [{key: value for key, value in row.items() if key != "excerpt"} for row in records]
+    (out / "records.json").write_text(json.dumps(clean, indent=1, ensure_ascii=False), encoding="utf-8")
+
+
 def write_outputs(out: Path, kept: list[dict[str, Any]], top: list[dict[str, str]]) -> None:
     with (out / "projects.csv").open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, COLUMNS, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(kept)
     by_name = {row["repo"]: row for row in kept}
-    lines = ["# Top 10: easiest places to swap in WebRouter", ""]
+    lines = ["# Top 10 as the model ranked it", "", "The checked list is in TOP10.md.", ""]
     for place, item in enumerate(top, 1):
         row = by_name[item["repo"]]
         lines.append(
             f"{place}. [{row['repo']}]({row['url']}) ({row['search_api']}, {row['language']}). "
             f"{item['why']} [Code]({row['evidence_url']})"
         )
-    (out / "top10.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out / "top10-draft.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> None:
@@ -434,10 +462,16 @@ def main() -> None:
     parser.add_argument("--model", default="gpt-5.4-mini")
     parser.add_argument("--min-stars", type=int, default=10)
     parser.add_argument("--workers", type=int, default=5)
+    parser.add_argument("--finish-only", action="store_true", help="rebuild the CSV and top 10 from records.json")
     parser.add_argument("--candidates", type=Path, help="reuse a candidates.json from an earlier run, skip step 1")
     parser.add_argument("--out", type=Path, default=Path("results"))
     args = parser.parse_args()
     args.out.mkdir(exist_ok=True)
+
+    if args.finish_only:
+        excluded = json.loads(Path("excluded.json").read_text(encoding="utf-8"))
+        finish(Agent(OpenAI(max_retries=5), args.model, None), args.out, excluded)
+        return
 
     started = time.monotonic()
     log = Log(args.out / "calls.jsonl")
@@ -493,7 +527,7 @@ def main() -> None:
 
     kept.sort(key=lambda row: -row["stars"])
     write_outputs(args.out, kept, rank(agent, kept) if kept else [])
-    (args.out / "records.json").write_text(json.dumps(records, indent=1, ensure_ascii=False), encoding="utf-8")
+    save_records(args.out, records)
     summary = {
         "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "minutes": round((time.monotonic() - started) / 60, 1),

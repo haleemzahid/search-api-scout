@@ -72,8 +72,8 @@ METHOD = re.compile(
 def find_call(api: str, text: str) -> tuple[int, str] | None:
     """The line where the file uses ``api``: (line number, line), or None.
 
-    The vendor's endpoint comes first, then a method call or client in a file that imports
-    the vendor's SDK. Commented-out lines do not count.
+    A method call on the vendor's SDK client comes first, then the vendor's endpoint, then the
+    line that creates the client. Commented-out lines do not count.
     """
     pattern = re.compile(PATTERNS[api])
     lines = [(n, line) for n, line in enumerate(text.splitlines(), 1) if not COMMENT.match(line)]
@@ -83,7 +83,7 @@ def find_call(api: str, text: str) -> tuple[int, str] | None:
     endpoint = [(n, line) for n, line in named if ENDPOINT.search(line)]
     clients = [(n, line) for n, line in lines if CLIENT.search(line)]
     methods = [(n, line) for n, line in lines if METHOD.search(line)] if clients else []
-    for group in (endpoint, methods, clients):
+    for group in (methods, endpoint, clients):
         if group:
             number, line = group[0]
             return number, line.strip()[:200]
